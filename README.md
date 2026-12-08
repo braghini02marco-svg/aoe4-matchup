@@ -16,7 +16,7 @@ La pagina mostra **solo l'età in cui sei**:
 
 L'età non si può leggere dal gioco senza toccarne la memoria, quindi l'app la **stima dal tempo di gioco** (tempi tipici di age up di ogni civ) e tu la correggi con:
 
-- `Ctrl+Alt+→` / `Ctrl+Alt+←`: età successiva / precedente (funzionano anche mentre giochi)
+- `Ctrl+→` / `Ctrl+←`: età successiva / precedente (funzionano anche mentre giochi; finché l'app è aperta, in altri programmi Ctrl+frecce non sposta più il cursore di parola)
 - `Ctrl+Alt+A`: torna alla stima automatica
 - oppure i pulsanti I-IV nella pagina.
 

@@ -188,9 +188,9 @@ function render() {
       <div class="side theirs"><div class="civ">${esc(theirs.name)}</div><div class="player">${esc(opp?.name ?? "Avversario")}${opp?.rating ? ` · ${opp.rating}` : ""}</div></div>
     </div>
     <div class="agebar">
-      <button id="age-prev" title="Età precedente (Ctrl+Alt+←)">◀</button>
+      <button id="age-prev" title="Età precedente (Ctrl+←)">◀</button>
       <div class="pills">${ageBar}</div>
-      <button id="age-next" title="Età successiva (Ctrl+Alt+→)">▶</button>
+      <button id="age-next" title="Età successiva (Ctrl+→)">▶</button>
     </div>
     <div class="meta">${t != null ? `⏱ ${fmtDuration(t)} · ` : ""}${view.manualAge ? `età impostata a mano${ctx.startedAt ? ` · <a href="#" id="age-auto">torna alla stima</a>` : ""}` : "età stimata dal tempo di gioco"}${oppAge ? ` · avversario probabilmente in Età ${AGE_SHORT[oppAge]}` : ""}</div>
     ${opponents.length > 1 ? `<div class="meta">Altri avversari: ${esc(opponents.slice(1).map((o) => `${o.name} (${civName(o.civilization)})`).join(", "))}</div>` : ""}
@@ -208,7 +208,7 @@ function render() {
       ${enemyNow.threats?.length ? `<div class="label">Attento a</div>${list(enemyNow.threats)}` : ""}
     </div>
     ${opp ? `<details class="card enemy"><summary>Statistiche di ${esc(opp.name)}</summary><div id="opp-stats">${view.oppStatsHtml}</div></details>` : ""}
-    <div class="links muted small">Ctrl+Alt+→ / ← per cambiare età mentre giochi</div>`;
+    <div class="links muted small">Ctrl+→ / ← per cambiare età mentre giochi</div>`;
 
   $("age-prev").onclick = () => stepAge("prev");
   $("age-next").onclick = () => stepAge("next");

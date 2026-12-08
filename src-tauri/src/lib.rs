@@ -54,9 +54,9 @@ pub fn run() {
         .expect("impossibile creare il client HTTP");
 
     // Tasti rapidi globali (funzionano anche mentre giochi, senza toccare il gioco):
-    // Ctrl+Alt+→ età successiva, Ctrl+Alt+← età precedente, Ctrl+Alt+A torna alla stima automatica.
-    let next = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::ArrowRight);
-    let prev = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::ArrowLeft);
+    // Ctrl+→ età successiva, Ctrl+← età precedente, Ctrl+Alt+A torna alla stima automatica.
+    let next = Shortcut::new(Some(Modifiers::CONTROL), Code::ArrowRight);
+    let prev = Shortcut::new(Some(Modifiers::CONTROL), Code::ArrowLeft);
     let auto = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyA);
 
     tauri::Builder::default()
