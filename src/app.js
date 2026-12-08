@@ -3,7 +3,7 @@ import { CIVS, AGE_NAMES, AGE_SHORT, GENERIC, GENERIC_VS, civ, civName } from ".
 import { MATCHUPS, matchupKey } from "./data/matchups.js";
 import { UNITS } from "./data/units.js";
 import {
-  splitTeams, isOngoing, classifyGame, summarizeGames, findMatchupStat, pickMode, fmtDuration,
+  splitTeams, isOngoing, classifyGame, findMatchupStat, pickMode, fmtDuration,
   elapsedSeconds, estimateAge, bestAgeToFight, estimateVillagers, planVillagers,
 } from "./logic.js";
 
@@ -27,14 +27,12 @@ const settings = {
 let lastSeen = null;
 let pollTimer = null;
 let matchupStatsCache = null;
-const opponentCache = new Map();
 
 // Stato della partita mostrata.
 const view = {
   ctx: null,          // { mineId, theirsId, me, opp, opponents, game, leaderboard, startedAt }
   manualAge: null,    // età scelta a mano (null = stima automatica)
   villagers: null,    // villici corretti a mano (null = stima)
-  oppStatsHtml: "",
   muStat: "",
 };
 
@@ -79,14 +77,12 @@ function openGame(game, myId) {
     mineId: me.civilization, theirsId: opp.civilization, me, opp, opponents, game, leaderboard,
     startedAt: ongoing ? Date.parse(game.started_at) : null,
   });
-  loadOpponentStats(opp, leaderboard);
 }
 
 function setContext(ctx) {
   view.ctx = ctx;
   view.manualAge = ctx.startedAt ? null : 1; // anteprima o partita finita: si parte dall'Età I a mano
   view.villagers = null;
-  view.oppStatsHtml = ctx.opp ? `<p class="muted">Caricamento…</p>` : "";
   view.muStat = "";
   render();
   loadMatchupStat(ctx.mineId, ctx.theirsId);
@@ -183,9 +179,9 @@ function render() {
 
   $("view").innerHTML = `
     <div class="vs">
-      <div class="side mine"><div class="civ">${esc(mine.name)}</div><div class="player">${esc(me?.name ?? "Tu")}${me?.rating ? ` · ${me.rating}` : ""}</div></div>
+      <div class="side mine"><div class="civ">${esc(mine.name)}</div><div class="player">${esc(me?.name ?? "Tu")}</div></div>
       <div class="mid">VS</div>
-      <div class="side theirs"><div class="civ">${esc(theirs.name)}</div><div class="player">${esc(opp?.name ?? "Avversario")}${opp?.rating ? ` · ${opp.rating}` : ""}</div></div>
+      <div class="side theirs"><div class="civ">${esc(theirs.name)}</div><div class="player">${esc(opp?.name ?? "Avversario")}</div></div>
     </div>
     <div class="agebar">
       <button id="age-prev" title="Età precedente (Ctrl+←)">◀</button>
@@ -207,7 +203,6 @@ function render() {
       ${enemyNow.weaknesses?.length ? `<div class="label">Debolezze adesso</div>${list(enemyNow.weaknesses)}` : ""}
       ${enemyNow.threats?.length ? `<div class="label">Attento a</div>${list(enemyNow.threats)}` : ""}
     </div>
-    ${opp ? `<details class="card enemy"><summary>Statistiche di ${esc(opp.name)}</summary><div id="opp-stats">${view.oppStatsHtml}</div></details>` : ""}
     <div class="links muted small">Ctrl+→ / ← per cambiare età mentre giochi</div>`;
 
   $("age-prev").onclick = () => stepAge("prev");
@@ -228,41 +223,6 @@ async function loadMatchupStat(mine, theirs) {
       render();
     }
   } catch { /* opzionale */ }
-}
-
-async function loadOpponentStats(opp, leaderboard) {
-  let html;
-  try {
-    const key = `${opp.profile_id}|${leaderboard}`;
-    let data = opponentCache.get(key);
-    if (!data) {
-      const [profile, games] = await Promise.all([
-        api.player(opp.profile_id),
-        api.games(opp.profile_id, { leaderboard, limit: 50 }).catch(() => null),
-      ]);
-      data = { profile, summary: summarizeGames(games?.games ?? games ?? [], opp.profile_id) };
-      opponentCache.set(key, data);
-    }
-    const mode = pickMode(data.profile, leaderboard);
-    const s = data.summary;
-    html = `
-      <div class="stats">
-        <div class="stat"><div class="v">${esc(opp.rating ?? mode?.rating ?? "–")}</div><div class="k">Elo/rating</div></div>
-        <div class="stat"><div class="v">${pct(mode?.win_rate ?? s.winRate)}</div><div class="k">Winrate</div></div>
-        <div class="stat"><div class="v">${esc(mode?.games_count ?? s.total)}</div><div class="k">Partite</div></div>
-      </div>
-      ${mode?.rank_level ? `<p class="muted small">Rango: ${esc(mode.rank_level)}${mode.rank ? ` · #${esc(mode.rank)}` : ""}</p>` : ""}
-      ${s.civs.length ? `<div class="civbars"><div class="muted small">Civiltà preferite (ultime ${s.total} partite)</div>
-        ${s.civs.slice(0, 5).map((c) => `<div class="civbar"><span>${esc(civName(c.civilization))}</span><span class="muted">${Math.round(c.pickRate)}% · WR ${Math.round(c.winRate)}%</span><div class="bar"><span style="width:${c.pickRate.toFixed(0)}%"></span></div></div>`).join("")}</div>` : ""}
-      ${s.form.length ? `<div class="form">${s.form.map((r) => `<span class="${r === "win" ? "w" : "l"}">${r === "win" ? "V" : "S"}</span>`).join("")}</div>` : ""}
-      <p class="small"><a href="https://aoe4world.com/players/${encodeURIComponent(opp.profile_id)}" target="_blank" rel="noreferrer">Profilo su aoe4world</a></p>`;
-  } catch (e) {
-    html = `<p class="muted">Non disponibili (${esc(e.message ?? e)}).</p>`;
-  }
-  if (view.ctx?.opp?.profile_id === opp.profile_id) {
-    view.oppStatsHtml = html;
-    const el = $("opp-stats"); if (el) el.innerHTML = html;
-  }
 }
 
 // ---------- Impostazioni ----------
@@ -333,7 +293,32 @@ document.addEventListener("keydown", (e) => {
 });
 
 // Aggiorna età stimata e timer mentre giochi.
-setInterval(() => { if (view.ctx?.startedAt && !document.querySelector("details[open]")) render(); }, 5000);
+setInterval(() => { if (view.ctx?.startedAt) render(); }, 5000);
+
+// ---------- Aggiornamenti ----------
+// Un solo controllo all'avvio (mai durante la partita). Si scarica e installa solo se confermi.
+async function checkForUpdate() {
+  const updater = globalThis.__TAURI__?.updater;
+  if (!updater?.check) return;
+  try {
+    const update = await updater.check();
+    if (!update) return;
+    $("update-text").textContent = `Nuova versione disponibile (${update.version}).`;
+    $("update-banner").classList.remove("hidden");
+    $("update-later").onclick = () => $("update-banner").classList.add("hidden");
+    $("update-now").onclick = async () => {
+      $("update-now").disabled = true;
+      $("update-text").textContent = "Scarico l'aggiornamento…";
+      try {
+        await update.downloadAndInstall();
+        await globalThis.__TAURI__.process?.relaunch();
+      } catch (e) {
+        $("update-text").textContent = `Aggiornamento non riuscito: ${e.message ?? e}`;
+      }
+    };
+  } catch { /* niente rete o nessun aggiornamento: si riprova al prossimo avvio */ }
+}
 
 initSettings();
 startPolling();
+checkForUpdate();

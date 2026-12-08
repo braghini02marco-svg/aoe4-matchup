@@ -1,6 +1,6 @@
 # AoE4 Matchup
 
-Prototipo di app desktop per **Age of Empires IV**, in stile Blitz per LoL: quando inizi una partita classificata rileva la tua civiltà e quella dell'avversario e apre la pagina della matchup con build order, scelte per età (landmark o commanderie), unità da fare, piano di gioco, cosa evitare, come disturbare l'avversario e le sue statistiche.
+Prototipo di app desktop per **Age of Empires IV**, in stile Blitz per LoL: quando inizi una partita classificata rileva la tua civiltà e quella dell'avversario e apre la pagina della matchup con build order, scelte per età (landmark o commanderie), unità da fare, piano di gioco, cosa evitare, come disturbare l'avversario.
 
 - **Sicura per l'anti-cheat:** non legge la memoria né i file del gioco. Usa solo le API pubbliche di [aoe4world.com](https://aoe4world.com/api).
 - **Leggera:** Tauri 2 (Rust + WebView di sistema), frontend in HTML/JS senza framework.
@@ -27,7 +27,7 @@ Il numero di abitanti è stimato dal tempo; correggilo con − / +.
 1. Imposti il tuo profilo aoe4world (ricerca per nickname o incolla il profile ID dall'URL `aoe4world.com/players/<ID>`).
 2. L'app chiama `GET /api/v0/players/<ID>/games/last` ogni 10-60 secondi (configurabile).
 3. Quando compare una partita nuova con `ongoing: true`, individua te e l'avversario, mostra la matchup e porta la finestra in primo piano (opzione "sempre in primo piano" per usarla come overlay su un secondo schermo o in finestra senza bordi).
-4. Le statistiche dell'avversario arrivano da `players/<ID>` (rating, rango, winrate) e dalle sue ultime 50 partite (civiltà preferite con winrate, forma recente). Il winrate globale della matchup arriva da `stats/rm_solo/matchups`.
+4. Il winrate globale della matchup arriva da `stats/rm_solo/matchups`. L'app non mostra statistiche personali dell'avversario: serve a imparare la matchup, non a studiare le sue partite.
 
 Nota: aoe4world vede la partita solo dopo che il server di gioco la registra, quindi la pagina può comparire con 30-90 secondi di ritardo dall'inizio. Il gioco deve essere in **finestra senza bordi** se vuoi l'overlay sopra il gioco: in schermo intero esclusivo nessuna finestra può stare sopra.
 
@@ -44,6 +44,10 @@ Stato attuale: **Cavalieri Templari** e **Ottomani** completi per tutte le età,
 ## Installazione (Windows)
 
 Ogni push su `main` compila l'installer con GitHub Actions: vai su **Releases** del repository, scarica il file che finisce con `-setup.exe` e installalo. Poi apri "AoE4 Matchup" prima di giocare.
+
+### Aggiornamenti
+
+All'avvio l'app controlla una sola volta se c'è una versione nuova (mai durante la partita). Se c'è, compare un avviso: scegli "Installa ora" o "Più tardi" (te lo richiede al prossimo avvio). Gli aggiornamenti sono firmati: la chiave privata va nel secret `TAURI_SIGNING_PRIVATE_KEY` del repository, la chiave pubblica è in `src-tauri/tauri.conf.json`.
 
 ## Sviluppo
 

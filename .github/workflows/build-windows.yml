@@ -29,10 +29,21 @@ jobs:
 
       - run: npm test
 
+      # Ogni build ha una versione nuova (0.1.<numero build>), così l'app la riconosce come aggiornamento.
+      - name: Imposta versione
+        shell: bash
+        run: |
+          node -e "const f='src-tauri/tauri.conf.json';const c=require('./'+f);c.version='0.1.${{ github.run_number }}';if(!process.env.HAS_KEY){c.bundle.createUpdaterArtifacts=false;console.log('Chiave di firma assente: build senza file di aggiornamento')}require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+        env:
+          HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && '1' || '' }}
+
       # Crea l'installer (.exe NSIS e .msi) e lo pubblica in una Release di GitHub.
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Firma degli aggiornamenti: chiave privata salvata nei Secrets del repository.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         with:
           tagName: build-${{ github.run_number }}
           releaseName: "AoE4 Matchup (build ${{ github.run_number }})"
