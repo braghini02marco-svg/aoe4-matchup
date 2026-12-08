@@ -45,10 +45,6 @@ Stato attuale: **Cavalieri Templari** e **Ottomani** completi per tutte le età,
 
 Ogni push su `main` compila l'installer con GitHub Actions: vai su **Releases** del repository, scarica il file che finisce con `-setup.exe` e installalo. Poi apri "AoE4 Matchup" prima di giocare.
 
-### Aggiornamenti
-
-All'avvio l'app controlla una sola volta se c'è una versione nuova (mai durante la partita). Se c'è, compare un avviso: scegli "Installa ora" o "Più tardi" (te lo richiede al prossimo avvio). Gli aggiornamenti sono firmati: la chiave privata va nel secret `TAURI_SIGNING_PRIVATE_KEY` del repository, la chiave pubblica è in `src-tauri/tauri.conf.json`.
-
 ## Sviluppo
 
 Requisiti: [Node.js](https://nodejs.org) 20+, [Rust](https://rustup.rs) e i [prerequisiti Tauri](https://v2.tauri.app/start/prerequisites/) (su Windows 10/11 servono i Build Tools di Visual Studio con "Sviluppo di applicazioni desktop C++"; WebView2 è già installato).

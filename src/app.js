@@ -2,6 +2,7 @@ import { api, bringToFront, setAlwaysOnTop } from "./api.js";
 import { CIVS, AGE_NAMES, AGE_SHORT, GENERIC, GENERIC_VS, civ, civName } from "./data/civs.js";
 import { MATCHUPS, matchupKey } from "./data/matchups.js";
 import { UNITS } from "./data/units.js";
+import { UNIT_INFO } from "./data/unit-names.js";
 import {
   splitTeams, isOngoing, classifyGame, findMatchupStat, pickMode, fmtDuration,
   elapsedSeconds, estimateAge, bestAgeToFight, estimateVillagers, planVillagers,
@@ -169,11 +170,18 @@ function render() {
     ecoCard = `<div class="card"><h3>Abitanti <span class="vills"><button id="v-minus">−</button><strong>${vills}</strong><button id="v-plus">+</button>${view.villagers == null ? `<span class="badge">stima</span>` : ""}</span></h3>
       <div class="split">${Object.entries(plan.split).filter(([, n]) => n > 0).map(([r, n]) => `<div class="res ${r}"><div class="v">${n}</div><div class="k">${RES_LABEL[r]}</div></div>`).join("")}</div>
       <div class="muted small" style="margin-top:6px">Produzione in continuo che questi abitanti reggono:
-        ${plan.production.map((p) => `<strong>${p.buildings}×</strong> ${esc(p.name)}`).join(", ")}${plan.freeUnits.length ? ` + gratis dalle Scuole Militari: ${plan.freeUnits.map((f) => esc(f.name)).join(", ")}` : ""}${myPlan.tcs ? `, villici da ${myPlan.tcs} TC` : ""}${myPlan.pilgrimGold ? `. Conta ~${myPlan.pilgrimGold} oro/min dai pellegrini.` : "."}
+        ${plan.production.map((p) => `<strong>${p.buildings}×</strong> ${esc(UNIT_INFO[p.unit]?.name ?? p.name)}`).join(", ")}${plan.freeUnits.length ? ` + gratis dalle Scuole Militari: ${plan.freeUnits.map((f) => esc(UNIT_INFO[f.unit]?.name ?? f.name)).join(", ")}` : ""}${myPlan.tcs ? `, villici da ${myPlan.tcs} TC` : ""}${myPlan.pilgrimGold ? `. Conta ~${myPlan.pilgrimGold} oro/min dai pellegrini.` : "."}
       </div></div>`;
   } else if (age > 1) {
     ecoCard = `<div class="card"><h3>Abitanti</h3><p class="muted">Nessun piano di risorse per questa civiltà.</p></div>`;
   }
+
+  // Esercito consigliato contro questa civ in questa età.
+  const armyCard = age > 1 && myPlan.army?.length ? `<div class="card"><h3>Esercito contro ${esc(theirs.name)}</h3><ul class="units">${myPlan.army.map((a) => {
+      const info = UNIT_INFO[a.unit];
+      return `<li><strong>${esc(info?.name ?? UNITS[mineId]?.[a.unit]?.name ?? a.unit)}</strong>${a.free ? ` <span class="badge">gratis</span>` : ""}${info?.role ? `<span class="muted"> · ${esc(info.role)}</span>` : ""}</li>`;
+    }).join("")}</ul></div>` : "";
+  const enemyUnits = enemyNow.keyUnits?.length ? `<div class="label">Le sue unità più forti adesso</div><ul class="units">${enemyNow.keyUnits.map((u) => `<li><strong>${esc(u.name)}</strong><span class="muted"> · si batte con: </span>${esc(u.counter)}</li>`).join("")}</ul>` : "";
 
   const focus = [...(mine.mine?.[age]?.focus ?? []), ...(mu.ages?.[age]?.notes ?? [])];
 
@@ -195,11 +203,13 @@ function render() {
       <div class="small">Momento migliore per affrontarlo: <strong>${AGE_NAMES[best.age]}</strong>. ${esc(best.why)}</div>
       ${view.muStat ? `<div class="small muted">${esc(view.muStat)}</div>` : ""}</div>
 
+    ${armyCard}
     ${ecoCard}
     ${focus.length ? `<div class="card"><h3>Cosa fare in ${AGE_NAMES[age]}</h3>${list(focus)}</div>` : ""}
     ${next && age < 4 ? `<div class="card next"><h3>Prossimo age up → ${AGE_NAMES[age + 1]}</h3><div class="pick">${esc(next.pick)}</div>${next.alt ? `<div class="muted small">Alternative: ${esc(next.alt)}</div>` : ""}${next.why ? `<div class="small">${esc(next.why)}</div>` : ""}</div>` : ""}
     <div class="card enemy"><h3>${esc(theirs.name)} in ${AGE_NAMES[enemyNowAge]}${theirs.status !== "completo" ? ` <span class="badge warn">${theirs.status === "bozza" ? "bozza" : "consigli generici"}</span>` : ""}</h3>
       ${enemyNow.plan ? `<p>${esc(enemyNow.plan)}</p>` : ""}
+      ${enemyUnits}
       ${enemyNow.weaknesses?.length ? `<div class="label">Debolezze adesso</div>${list(enemyNow.weaknesses)}` : ""}
       ${enemyNow.threats?.length ? `<div class="label">Attento a</div>${list(enemyNow.threats)}` : ""}
     </div>
@@ -295,30 +305,5 @@ document.addEventListener("keydown", (e) => {
 // Aggiorna età stimata e timer mentre giochi.
 setInterval(() => { if (view.ctx?.startedAt) render(); }, 5000);
 
-// ---------- Aggiornamenti ----------
-// Un solo controllo all'avvio (mai durante la partita). Si scarica e installa solo se confermi.
-async function checkForUpdate() {
-  const updater = globalThis.__TAURI__?.updater;
-  if (!updater?.check) return;
-  try {
-    const update = await updater.check();
-    if (!update) return;
-    $("update-text").textContent = `Nuova versione disponibile (${update.version}).`;
-    $("update-banner").classList.remove("hidden");
-    $("update-later").onclick = () => $("update-banner").classList.add("hidden");
-    $("update-now").onclick = async () => {
-      $("update-now").disabled = true;
-      $("update-text").textContent = "Scarico l'aggiornamento…";
-      try {
-        await update.downloadAndInstall();
-        await globalThis.__TAURI__.process?.relaunch();
-      } catch (e) {
-        $("update-text").textContent = `Aggiornamento non riuscito: ${e.message ?? e}`;
-      }
-    };
-  } catch { /* niente rete o nessun aggiornamento: si riprova al prossimo avvio */ }
-}
-
 initSettings();
 startPolling();
-checkForUpdate();

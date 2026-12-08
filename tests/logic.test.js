@@ -104,3 +104,11 @@ test("tutte le unità citate nei piani esistono nei costi", async () => {
     for (const p of Object.values(m.ages ?? {})) for (const a of p.army ?? []) assert.ok(UNITS[civId][a.unit], `${k}: ${a.unit}`);
   }
 });
+
+test("ogni unità dei piani ha un nome italiano", async () => {
+  const { UNIT_INFO } = await import("../src/data/unit-names.js");
+  const { CIVS } = await import("../src/data/civs.js");
+  const { MATCHUPS } = await import("../src/data/matchups.js");
+  const plans = [...["knights_templar", "ottomans"].flatMap((c) => Object.values(CIVS[c].mine)), ...Object.values(MATCHUPS).flatMap((m) => Object.values(m.ages ?? {}))];
+  for (const p of plans) for (const a of p.army ?? []) assert.ok(UNIT_INFO[a.unit], a.unit);
+});

@@ -79,8 +79,6 @@ pub fn run() {
                 })
                 .build(),
         )
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init())
         .manage(Http(client))
         .invoke_handler(tauri::generate_handler![api_get, bring_to_front, set_always_on_top])
         .setup(move |app| {
