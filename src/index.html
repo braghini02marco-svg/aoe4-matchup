@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AoE4 Matchup</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="status"><span id="status-dot" class="dot idle"></span><span id="status-text">Configura il tuo profilo</span></div>
+    <div class="actions">
+      <button id="btn-refresh" title="Controlla ora">⟳</button>
+      <button id="btn-settings" title="Impostazioni">⚙</button>
+    </div>
+  </header>
+
+  <section id="settings" class="panel hidden">
+    <h2>Il tuo profilo aoe4world</h2>
+    <div class="row">
+      <input id="search-input" placeholder="Nickname (min 3 caratteri) o profile ID" />
+      <button id="search-btn">Cerca</button>
+    </div>
+    <ul id="search-results" class="results"></ul>
+    <p class="muted">Profilo attuale: <strong id="current-profile">nessuno</strong></p>
+
+    <h2>Comportamento</h2>
+    <label class="row"><span>Controlla ogni</span>
+      <select id="poll-interval">
+        <option value="10">10 s</option><option value="20" selected>20 s</option><option value="30">30 s</option><option value="60">60 s</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="opt-focus" checked /> Porta l'app in primo piano quando inizia una partita</label>
+    <label class="check"><input type="checkbox" id="opt-ontop" /> Sempre in primo piano (overlay)</label>
+
+    <h2>Anteprima manuale</h2>
+    <div class="row">
+      <select id="preview-mine"></select><span>vs</span><select id="preview-theirs"></select>
+      <button id="preview-btn">Mostra</button>
+    </div>
+    <p class="muted small">Dati di gioco da <a href="https://aoe4world.com" target="_blank" rel="noreferrer">aoe4world.com</a>. L'app non legge la memoria né i file del gioco.</p>
+  </section>
+
+  <main id="view">
+    <div class="empty">
+      <h1>AoE4 Matchup</h1>
+      <p>Imposta il tuo profilo con ⚙. Quando inizi una partita classificata, qui comparirà la pagina della matchup.</p>
+    </div>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

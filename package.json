@@ -1,0 +1,15 @@
+{
+  "name": "aoe4-matchup",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Overlay matchup per Age of Empires IV (stile Blitz) basato sulle API di aoe4world.com",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "type": "module"
+}

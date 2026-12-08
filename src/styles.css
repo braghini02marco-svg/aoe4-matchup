@@ -1,0 +1,68 @@
+:root {
+  --bg: #12151d; --panel: #1b2030; --panel2: #232a3d; --text: #e6e8ef; --muted: #8d94a8;
+  --gold: #d4a84a; --red: #d0574b; --green: #4fb47a; --blue: #5b8fd6; --border: #2e3650;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+a { color: var(--gold); }
+button, select, input { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+button { cursor: pointer; } button:hover { border-color: var(--gold); }
+.hidden { display: none !important; }
+.muted { color: var(--muted); } .small { font-size: 12px; }
+
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #0d1017; border-bottom: 1px solid var(--border); }
+.status { display: flex; gap: 8px; align-items: center; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
+.dot.live { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.dot.waiting { background: var(--gold); } .dot.error { background: var(--red); }
+.actions { display: flex; gap: 6px; }
+
+.panel { background: var(--panel); margin: 10px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--gold); margin: 12px 0 6px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row input { flex: 1; min-width: 160px; }
+.check { display: block; margin: 6px 0; }
+.results { list-style: none; padding: 0; margin: 6px 0; max-height: 180px; overflow: auto; }
+.results li { padding: 6px 8px; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; }
+.results li:hover { background: var(--panel2); }
+
+main { padding: 0 10px 20px; }
+.empty { text-align: center; padding: 40px 10px; color: var(--muted); }
+.empty h1 { color: var(--text); }
+
+.vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 12px 0; padding: 12px; background: var(--panel); border-radius: 10px; border: 1px solid var(--border); }
+.vs .side { text-align: center; }
+.vs .civ { font-size: 18px; font-weight: 700; }
+.vs .mine .civ { color: var(--blue); } .vs .theirs .civ { color: var(--red); }
+.vs .player { color: var(--muted); font-size: 12px; }
+.vs .mid { font-weight: 800; color: var(--gold); }
+.meta { text-align: center; color: var(--muted); font-size: 12px; margin-top: -4px; margin-bottom: 8px; }
+
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin: 10px 0; }
+.card h3 { margin: 0 0 8px; font-size: 14px; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
+.card ul { margin: 0; padding-left: 18px; } .card li { margin: 3px 0; }
+.card.enemy h3 { color: var(--red); }
+.badge { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--panel2); color: var(--muted); font-weight: 400; }
+.badge.warn { color: var(--gold); }
+
+.steps { list-style: none; padding: 0 !important; }
+.steps li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 4px 0; border-bottom: 1px dashed var(--border); }
+.steps .at { color: var(--gold); font-variant-numeric: tabular-nums; font-size: 12px; }
+
+.ages { display: grid; gap: 6px; }
+.age { background: var(--panel2); border-radius: 8px; padding: 8px; }
+.age .label { font-size: 12px; color: var(--muted); }
+.age .pick { font-weight: 700; } .age .alt { font-size: 12px; color: var(--muted); }
+.age .why { font-size: 12px; margin-top: 4px; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.stat { background: var(--panel2); border-radius: 8px; padding: 6px; }
+.stat .v { font-size: 18px; font-weight: 700; } .stat .k { font-size: 11px; color: var(--muted); }
+.civbars { margin-top: 8px; }
+.civbar { display: grid; grid-template-columns: 1fr 90px; gap: 6px; align-items: center; font-size: 12px; margin: 4px 0; }
+.civbar .bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; grid-column: 1 / -1; }
+.civbar .bar > span { display: block; height: 100%; background: var(--red); }
+.form { display: flex; gap: 3px; margin-top: 8px; }
+.form span { width: 18px; height: 18px; border-radius: 4px; font-size: 11px; display: grid; place-items: center; font-weight: 700; }
+.form .w { background: var(--green); } .form .l { background: var(--red); }
+.links { font-size: 12px; text-align: center; margin-top: 12px; }
