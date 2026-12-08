@@ -41,7 +41,11 @@ I consigli sono dati, non codice:
 
 Stato attuale: **Cavalieri Templari** e **Ottomani** completi per tutte le età, con note specifiche contro Francesi, Inglesi, Mongoli, SRI e tra loro. Inglesi, Francesi, SRI, Mongoli e Abbasidi hanno i contenuti da avversario per età (bozza). Le altre civiltà usano consigli generici per età. Tempi, forza per età e ripartizione dei villici sono stime da tarare giocando.
 
-## Avvio (Windows)
+## Installazione (Windows)
+
+Ogni push su `main` compila l'installer con GitHub Actions: vai su **Releases** del repository, scarica il file che finisce con `-setup.exe` e installalo. Poi apri "AoE4 Matchup" prima di giocare.
+
+## Sviluppo
 
 Requisiti: [Node.js](https://nodejs.org) 20+, [Rust](https://rustup.rs) e i [prerequisiti Tauri](https://v2.tauri.app/start/prerequisites/) (su Windows 10/11 servono i Build Tools di Visual Studio con "Sviluppo di applicazioni desktop C++"; WebView2 è già installato).
 
