@@ -51,9 +51,56 @@ test("findMatchupStat", () => {
   assert.equal(findMatchupStat(stats, "french", "knights_templar"), null);
 });
 
-test("ogni civ completa ha tutte le sezioni", () => {
+test("ogni civ completa ha contenuti per tutte le età", () => {
   for (const [id, c] of Object.entries(CIVS)) {
     if (c.status !== "completo") continue;
-    for (const k of ["buildOrder", "ages", "units", "gamePlan", "avoid", "typicalPlan", "howToDisrupt"]) assert.ok(c[k], `${id} manca ${k}`);
+    assert.ok(c.mine[1].buildOrder?.length, `${id} build order`);
+    for (const a of [1, 2, 3, 4]) { assert.ok(c.mine[a], `${id} mine ${a}`); assert.ok(c.vs[a], `${id} vs ${a}`); assert.ok(c.power[a], `${id} power ${a}`); }
+  }
+});
+
+import { estimateAge, bestAgeToFight, resourceDemand, villagerSplit, elapsedSeconds } from "../src/logic.js";
+import { UNITS } from "../src/data/units.js";
+
+test("estimateAge segue i tempi tipici", () => {
+  const t = { 2: 270, 3: 750, 4: 1380 };
+  assert.equal(estimateAge(t, 100), 1);
+  assert.equal(estimateAge(t, 300), 2);
+  assert.equal(estimateAge(t, 2000), 4);
+});
+
+test("elapsedSeconds", () => {
+  assert.equal(elapsedSeconds({ started_at: "2026-01-01T00:00:00Z" }, Date.parse("2026-01-01T00:05:00Z")), 300);
+});
+
+test("bestAgeToFight sceglie il vantaggio massimo", () => {
+  const r = bestAgeToFight({ 1: 2, 2: 4, 3: 4, 4: 2 }, { 1: 2, 2: 3, 3: 5, 4: 4 });
+  assert.equal(r.age, 2);
+  assert.equal(r.byAge[3], -1);
+});
+
+test("villagerSplit usa tutti i villici e segue la domanda", () => {
+  const { demand } = resourceDemand({ tcs: 1, army: [{ unit: "chevalier-confrere", buildings: 1 }], extra: { wood: 120 }, pilgrimGold: 60 }, UNITS.knights_templar);
+  const { split, needed } = villagerSplit(demand, 30, 2);
+  assert.equal(split.food + split.wood + split.gold + split.stone, 30);
+  assert.ok(split.food > split.gold, "più cibo che oro");
+  assert.ok(needed > 0);
+});
+
+test("le unità gratis non consumano risorse", () => {
+  const { demand, freeUnits } = resourceDemand({ army: [{ unit: "spearman", buildings: 2, free: true }] }, UNITS.ottomans);
+  assert.equal(demand.food, 0);
+  assert.equal(freeUnits.length, 1);
+});
+
+test("tutte le unità citate nei piani esistono nei costi", async () => {
+  const { CIVS } = await import("../src/data/civs.js");
+  const { MATCHUPS } = await import("../src/data/matchups.js");
+  for (const civId of ["knights_templar", "ottomans"]) {
+    for (const p of Object.values(CIVS[civId].mine)) for (const a of p.army ?? []) assert.ok(UNITS[civId][a.unit], `${civId}: ${a.unit}`);
+  }
+  for (const [k, m] of Object.entries(MATCHUPS)) {
+    const civId = k.split("__")[0];
+    for (const p of Object.values(m.ages ?? {})) for (const a of p.army ?? []) assert.ok(UNITS[civId][a.unit], `${k}: ${a.unit}`);
   }
 });

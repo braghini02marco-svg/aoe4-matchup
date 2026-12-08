@@ -1,53 +1,60 @@
-// Note specifiche per una coppia "tua civ" -> "civ avversaria".
-// Si aggiungono sopra i contenuti generici di civs.js.
-// Chiave: "<tua_civ>__<civ_avversaria>".
+// Note specifiche per "tua_civ__civ_avversaria", per età.
+//  bestAge: sovrascrive il calcolo automatico del momento migliore per affrontarlo.
+//  ages[n].army: esercito consigliato in quell'età contro questa civ (cambia anche la ripartizione dei villici).
+//  ages[n].next: scelta del prossimo age up specifica per questa matchup.
+//  ages[n].notes: consigli aggiuntivi in quell'età.
 export const MATCHUPS = {
   knights_templar__french: {
-    commanderies: { 2: "Regno di Francia o Cavalieri Ospitalieri", 3: "Impero Angioino (Lancieri Pesanti contro la cavalleria francese)" },
-    notes: [
-      "Il Francese arriva presto con i Royal Knights: tieni lancieri pronti e i pellegrini verso il Sito Sacro più sicuro.",
-      "In Castelli i Lancieri Pesanti (Angioini) vicino a una Fortezza fermano le cariche dei cavalieri.",
-    ],
+    bestAge: { age: 3, why: "In Feudale i Royal Knights sono alla pari con i tuoi Chevalier. In Castelli i Lancieri Pesanti vicino a una Fortezza fermano la cavalleria francese." },
+    ages: {
+      1: { next: { pick: "Cavalieri Ospitalieri", why: "Gli Ospitalieri curano i lancieri in difesa contro i Royal Knights." } },
+      2: { army: [{ unit: "spearman", buildings: 2 }, { unit: "hospitaller-knight", buildings: 1 }], notes: ["Lancieri pronti appena arrivano i Royal Knights; pellegrini verso il Sito Sacro più sicuro."], next: { pick: "Impero Angioino", why: "Lancieri Pesanti contro la cavalleria francese." } },
+      3: { army: [{ unit: "heavy-spearman", buildings: 2 }, { unit: "templar-brother", buildings: 1 }], notes: ["Combatti vicino alle Fortezze: i Lancieri Pesanti sono più forti lì."] },
+    },
   },
   knights_templar__english: {
-    commanderies: { 2: "Regno di Francia", 3: "Repubblica di Genova" },
-    notes: [
-      "I Chevalier battono i Longbowmen: raida legno e oro, non le fattorie protette da Network of Castles.",
-      "Gli Inglesi stanno in casa: prendi tutti i Siti Sacri e massimizza i pellegrini.",
-    ],
+    bestAge: { age: 2, why: "I Chevalier battono i Longbowmen e gli Inglesi in Feudale sono lenti a muoversi." },
+    ages: {
+      2: { army: [{ unit: "chevalier-confrere", buildings: 2 }], notes: ["Raida legno e oro, non le fattorie protette dal Network of Castles."] },
+      3: { notes: ["Prendi tutti i Siti Sacri: gli Inglesi stanno in casa e tu massimizzi i pellegrini."] },
+    },
   },
   knights_templar__mongols: {
-    commanderies: { 2: "Cavalieri Ospitalieri", 3: "Regno di Castiglia (Genitour contro i Mangudai)" },
-    notes: [
-      "Proteggi i pellegrini: la cavalleria mongola li caccia lungo il percorso.",
-      "Le Fortezze sono ottime contro i Mongoli, che non hanno mura e soffrono la difesa statica.",
-    ],
+    bestAge: { age: 3, why: "In Feudale i Mongoli sono più mobili. In Castelli Fortezze e Genitour neutralizzano i Mangudai." },
+    ages: {
+      1: { next: { pick: "Cavalieri Ospitalieri", why: "Difesa solida contro le molestie mongole." } },
+      2: { army: [{ unit: "spearman", buildings: 1 }, { unit: "archer", buildings: 1 }, { unit: "hospitaller-knight", buildings: 1 }], notes: ["Scorta i pellegrini: la cavalleria mongola li caccia."], next: { pick: "Regno di Castiglia", why: "Genitour contro i Mangudai." } },
+      3: { army: [{ unit: "genitour", buildings: 2 }, { unit: "templar-brother", buildings: 1 }], notes: ["Fortezze: i Mongoli non hanno mura e soffrono la difesa statica."] },
+    },
   },
   knights_templar__holy_roman_empire: {
-    commanderies: { 2: "Regno di Francia", 3: "Repubblica di Genova (bonus contro la fanteria)" },
-    notes: [
-      "Gli uomini d'arme del SRI sono forti in Feudale: non combatterli con i lancieri, usa i Chevalier sui fianchi e sui prelati.",
-      "Contendi le reliquie in Castelli: le vedi già dall'inizio della partita.",
-    ],
+    bestAge: { age: 2, why: "Il SRI prepara il timing con uomini d'arme: colpisci prima, con i Chevalier sui prelati e sui fianchi." },
+    ages: {
+      2: { notes: ["Non affrontare gli uomini d'arme con i lancieri: usa i Chevalier e uccidi i prelati."] },
+      3: { army: [{ unit: "genoese-crossbowman", buildings: 2 }, { unit: "templar-brother", buildings: 1 }], notes: ["Balestrieri Genovesi contro la fanteria; contendi le reliquie."] },
+    },
   },
   knights_templar__ottomans: {
-    commanderies: { 2: "Regno di Francia", 4: "Repubblica di Venezia (Condottieri contro i Giannizzeri)" },
-    notes: [
-      "Colpisci in Feudale prima che le Scuole Militari accumulino unità.",
-      "In Imperiale i Condottieri (solo oro) sono la risposta ai Giannizzeri.",
-    ],
+    bestAge: { age: 2, why: "In Feudale le Scuole Militari hanno appena iniziato. In Castelli gli Ottomani sono al loro massimo." },
+    ages: {
+      2: { notes: ["Attacca le Scuole Militari e uccidi i Mehter."] },
+      3: { notes: ["Evita lo scontro frontale con Giannizzeri + Mehter: raida e difendi con le Fortezze."] },
+      4: { army: [{ unit: "condottiero", buildings: 2 }, { unit: "szlachta-cavalry", buildings: 1 }], notes: ["Condottieri contro i Giannizzeri."] },
+    },
   },
   ottomans__french: {
-    notes: ["Metti subito una Scuola Militare su lancieri: è la tua assicurazione contro i Royal Knights."],
+    bestAge: { age: 3, why: "I Giannizzeri hanno bonus contro la cavalleria: in Castelli ribalti la matchup." },
+    ages: {
+      2: { army: [{ unit: "spearman", buildings: 2, free: true }, { unit: "spearman", buildings: 1 }], notes: ["Scuole Militari su lancieri subito: sono la tua assicurazione contro i Royal Knights."] },
+    },
   },
   ottomans__mongols: {
-    notes: ["Scuole su lancieri e arcieri, torri sulle risorse; i Giannizzeri in Castelli hanno bonus contro la cavalleria."],
+    bestAge: { age: 3, why: "I Giannizzeri puniscono la cavalleria mongola." },
+    ages: { 2: { army: [{ unit: "spearman", buildings: 1, free: true }, { unit: "archer", buildings: 1, free: true }], notes: ["Torri sulle risorse."] } },
   },
   ottomans__knights_templar: {
-    notes: [
-      "Caccia i pellegrini templari e contendi i Siti Sacri: è la loro fonte d'oro principale.",
-      "In Imperiale sfrutta la polvere da sparo: i Templari non ne hanno.",
-    ],
+    bestAge: { age: 3, why: "In Castelli sei al tuo picco; in Imperiale i Templari non hanno polvere da sparo ma hanno la Szlachta." },
+    ages: { 2: { notes: ["Caccia i pellegrini templari e contendi i Siti Sacri."] } },
   },
 };
 

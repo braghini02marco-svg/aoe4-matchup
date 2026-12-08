@@ -3,7 +3,8 @@
 //! Non legge la memoria del gioco né tocca i suoi file: solo HTTP pubblico.
 
 use std::time::Duration;
-use tauri::{Manager, State, WebviewWindow};
+use tauri::{Emitter, Manager, State, WebviewWindow};
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 const API_BASE: &str = "https://aoe4world.com/api/v0/";
 
@@ -52,10 +53,41 @@ pub fn run() {
         .build()
         .expect("impossibile creare il client HTTP");
 
+    // Tasti rapidi globali (funzionano anche mentre giochi, senza toccare il gioco):
+    // Ctrl+Alt+→ età successiva, Ctrl+Alt+← età precedente, Ctrl+Alt+A torna alla stima automatica.
+    let next = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::ArrowRight);
+    let prev = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::ArrowLeft);
+    let auto = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyA);
+
     tauri::Builder::default()
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(move |app, shortcut, event| {
+                    if event.state() != ShortcutState::Pressed {
+                        return;
+                    }
+                    let step = if shortcut == &next {
+                        "next"
+                    } else if shortcut == &prev {
+                        "prev"
+                    } else if shortcut == &auto {
+                        "auto"
+                    } else {
+                        return;
+                    };
+                    let _ = app.emit("age-step", step);
+                })
+                .build(),
+        )
         .manage(Http(client))
         .invoke_handler(tauri::generate_handler![api_get, bring_to_front, set_always_on_top])
-        .setup(|app| {
+        .setup(move |app| {
+            for s in [next, prev, auto] {
+                // Se un'altra app usa già la combinazione, l'app funziona comunque con i pulsanti.
+                if let Err(e) = app.global_shortcut().register(s) {
+                    eprintln!("tasto rapido non registrato: {e}");
+                }
+            }
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.set_title("AoE4 Matchup");
             }

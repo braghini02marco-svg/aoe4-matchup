@@ -5,7 +5,24 @@ Prototipo di app desktop per **Age of Empires IV**, in stile Blitz per LoL: quan
 - **Sicura per l'anti-cheat:** non legge la memoria né i file del gioco. Usa solo le API pubbliche di [aoe4world.com](https://aoe4world.com/api).
 - **Leggera:** Tauri 2 (Rust + WebView di sistema), frontend in HTML/JS senza framework.
 
-## Come funziona
+## Come funziona durante la partita
+
+La pagina mostra **solo l'età in cui sei**:
+
+- **Età I:** build order fino all'age up e scelta consigliata per l'Età II.
+- **Dall'Età II:** quanti abitanti mettere su cibo, legno, oro e pietra. La ripartizione si calcola dai costi reali delle unità (dati aoe4world) dell'esercito consigliato contro quella civiltà, dai villici prodotti dai TC, da edifici/tecnologie e (Templari) dall'oro dei pellegrini. Ti dice anche quanti edifici di produzione reggono quegli abitanti.
+- **Cosa fare in questa età**, **prossimo age up** (uno solo), e **l'avversario nella sua età attuale**: piano, debolezze adesso, cosa temere.
+- **Momento migliore per affrontarlo:** confronto tra la forza delle due civiltà in ogni età (o nota specifica della matchup). Un banner ti dice se adesso conviene attaccare o difendersi.
+
+L'età non si può leggere dal gioco senza toccarne la memoria, quindi l'app la **stima dal tempo di gioco** (tempi tipici di age up di ogni civ) e tu la correggi con:
+
+- `Ctrl+Alt+→` / `Ctrl+Alt+←`: età successiva / precedente (funzionano anche mentre giochi)
+- `Ctrl+Alt+A`: torna alla stima automatica
+- oppure i pulsanti I-IV nella pagina.
+
+Il numero di abitanti è stimato dal tempo; correggilo con − / +.
+
+## Come funziona il rilevamento
 
 1. Imposti il tuo profilo aoe4world (ricerca per nickname o incolla il profile ID dall'URL `aoe4world.com/players/<ID>`).
 2. L'app chiama `GET /api/v0/players/<ID>/games/last` ogni 10-60 secondi (configurabile).
@@ -18,10 +35,11 @@ Nota: aoe4world vede la partita solo dopo che il server di gioco la registra, qu
 
 I consigli sono dati, non codice:
 
-- `src/data/civs.js`: per ogni civiltà il build order, le scelte per età, le unità, il piano di gioco, gli errori da evitare, e la "faccia avversario" (cosa fa di solito e come disturbarla).
-- `src/data/matchups.js`: note specifiche per una coppia `tua_civ__civ_avversaria`, inclusa la commanderie/landmark consigliata in quella matchup.
+- `src/data/civs.js`: per ogni civiltà e per ogni età: tempi di age up, forza (1-5), build order (Età I), esercito da produrre, prossimo age up, cosa fare, e come si comporta da avversario (piano, minacce, debolezze).
+- `src/data/matchups.js`: per una coppia `tua_civ__civ_avversaria`: età migliore per affrontarlo, esercito e age up specifici per età, note.
+- `src/data/units.js`: costi e tempi delle unità, generati da [aoe4world/data](https://github.com/aoe4world/data) con `scripts/gen-units.py`.
 
-Stato attuale: **Cavalieri Templari** e **Ottomani** completi, con note specifiche contro Francesi, Inglesi, Mongoli, SRI e Ottomani/Templari. Inglesi, Francesi, SRI, Mongoli e Abbasidi come avversari (e in bozza come civ giocata). Le altre civiltà compaiono con nome e dati live, contenuti da aggiungere. Build order e tempi sono indicativi e vanno adattati alla patch corrente.
+Stato attuale: **Cavalieri Templari** e **Ottomani** completi per tutte le età, con note specifiche contro Francesi, Inglesi, Mongoli, SRI e tra loro. Inglesi, Francesi, SRI, Mongoli e Abbasidi hanno i contenuti da avversario per età (bozza). Le altre civiltà usano consigli generici per età. Tempi, forza per età e ripartizione dei villici sono stime da tarare giocando.
 
 ## Avvio (Windows)
 
